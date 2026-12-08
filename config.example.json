@@ -1,0 +1,12 @@
+{
+  "wechat": {
+    "at_keywords": ["数字员工"],
+    "self_test_prefix": "",
+    "interval": 1.0
+  },
+  "staffdeck": {
+    "base_url": "https://staffdeck.example.com/api/v1",
+    "api_key": "YOUR_STAFFDECK_API_KEY",
+    "agent_id": "agent_your_agent_id"
+  }
+}

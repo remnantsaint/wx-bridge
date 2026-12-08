@@ -1,0 +1,30 @@
+# Local credentials and configuration
+/config.json
+/config.*.json
+!/config.example.json
+.env
+.env.*
+!.env.example
+
+# Python environment and bytecode
+/.venv/
+__pycache__/
+*.py[cod]
+
+# Chat history, pending replies, decrypted databases and key caches
+/out/
+/tmp/
+/tmp*/
+/wechatauto_logs/
+/wechatauto文件下载/
+*.log
+*.db
+*.db-*
+keys.json
+keys.json.bak
+
+# Editor and operating system files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
