@@ -1,4 +1,4 @@
-r"""StaffDeck 开放 API 客户端（只依赖标准库）。
+r"""StaffDeck 开放 API 客户端（通过 truststore 使用系统原生证书校验）。
 
 对应文档：StaffDeck 数字员工开放 API v1
   POST /agents/{agent_id}/sessions        建/复用持续会话
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -45,6 +46,16 @@ class StaffDeckClient:
     def __init__(self, cfg: StaffDeckConfig, timeout: float = 30.0):
         self.cfg = cfg
         self.timeout = timeout
+        try:
+            import truststore
+        except ImportError as exc:
+            raise StaffDeckError(
+                r"缺少证书校验依赖 truststore，请在项目目录执行 "
+                r".\.venv\Scripts\python.exe -m pip install -r requirements.txt"
+            ) from exc
+        # Windows 使用 CryptoAPI 构建和验证证书链，可补取缺少的中间证书。
+        # 只给本客户端使用，不全局替换 ssl，也不关闭证书或域名验证。
+        self.ssl_context = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 
     # ---------- 底层 ----------
 
@@ -59,7 +70,7 @@ class StaffDeckClient:
         for k, v in (headers or {}).items():
             req.add_header(k, v)
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.urlopen(req, timeout=self.timeout, context=self.ssl_context) as r:
                 raw = r.read()
                 return r.status, (json.loads(raw) if raw else {})
         except urllib.error.HTTPError as e:

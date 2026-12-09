@@ -34,6 +34,8 @@ Copy-Item config.example.json config.json
 
 如果已有 config.json，请保留原配置，不要重复用示例覆盖。每台电脑应单独创建虚拟环境，不要直接复制其他电脑的 .venv 或微信密钥缓存。
 
+每台新电脑或虚拟机都需要安装项目依赖。根目录随仓库提供 `truststore-0.10.5-py3-none-any.whl`，`requirements.txt` 会直接从该文件安装证书校验组件，无需单独下载或手动安装它。其他依赖仍需联网下载。请在项目根目录执行上述命令，并保留这个 wheel 文件。
+
 ## 配置
 
 编辑 config.json：
@@ -81,6 +83,14 @@ Copy-Item config.example.json config.json
 
 查询脚本只读，不修改配置、不输出密钥，也不要求登录微信。
 
+### HTTPS 证书校验
+
+StaffDeck 请求通过 truststore 使用操作系统原生证书校验；在 Windows 上由 CryptoAPI 构建证书链、获取缺少的中间证书，并保留证书及域名验证。该设置仅作用于 StaffDeck 客户端。
+
+新电脑或虚拟机迁移后，务必使用 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` 给项目环境安装依赖。仅安装到全局 Python 不会补全 `.venv` 的依赖。
+
+若浏览器可以访问而脚本提示 `CERTIFICATE_VERIFY_FAILED`，先更新项目代码和依赖，再用 `list_agents.py` 验证。若仍然失败，检查系统时间、Python 与浏览器的代理设置，以及 Windows 是否信任所需 CA；公司代理使用的 CA 应由公司 IT 提供。不要通过关闭证书校验或改用 HTTP 处理该错误。
+
 ## 运行
 
 ### 启动
@@ -127,6 +137,7 @@ list_agents.py        查询授权员工名称与 Agent ID
 list_agents.bat       查询脚本的双击入口
 config.example.json   不含真实凭据的配置模板
 requirements.txt      Python 包依赖
+truststore-0.10.5-py3-none-any.whl  随仓库提供的证书校验组件安装包
 .gitignore            本机配置与运行数据的 Git 忽略规则
 ```
 
@@ -163,3 +174,5 @@ out/pending_reply.json 存在时表示有回复尚未确认完成。程序会保
 wechatauto-replica 使用 [Apache License 2.0](https://github.com/fanyuantaier/wechatauto-replica/blob/main/LICENSE)。分发该依赖的源码、修改版或打包程序时，应遵循上游许可证，保留适用的许可证、版权和 NOTICE 声明，并标明对上游文件的修改。
 
 本项目自有代码尚未指定开源许可证；上游依赖的许可证不自动成为本项目的许可证。本项目与腾讯、微信及上游作者无官方隶属或背书关系。
+
+仓库另附 [truststore 0.10.5](https://pypi.org/project/truststore/0.10.5/) 官方 wheel，使用 MIT 许可证；原始版权及许可证文本保留在 wheel 内的 `truststore-0.10.5.dist-info/licenses/LICENSE`。

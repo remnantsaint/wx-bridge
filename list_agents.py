@@ -1,7 +1,7 @@
 """读取配置，只读查询 StaffDeck 数字员工名称与 Agent ID。
 
 用法：python list_agents.py [--config config.json] [--json]
-无需登录微信，也无需预先填写 agent_id；仅使用 Python 标准库。
+无需登录微信，也无需预先填写 agent_id；HTTPS 校验依赖 truststore。
 """
 
 from __future__ import annotations
