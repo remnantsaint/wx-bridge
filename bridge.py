@@ -38,6 +38,7 @@ def run_sender(msg_file: Path, group_id: str):
         [sys.executable, '-u', str(HERE / 'send_worker.py'), str(msg_file), group_id],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         encoding='utf-8', errors='replace', cwd=str(HERE),
+        creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
     )
     try:
         stdout, stderr = process.communicate(timeout=SEND_TIMEOUT)
@@ -45,6 +46,7 @@ def run_sender(msg_file: Path, group_id: str):
         subprocess.run(
             ['taskkill', '/PID', str(process.pid), '/T', '/F'],
             capture_output=True, timeout=10,
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
         )
         if process.poll() is None:
             process.kill()
@@ -418,6 +420,7 @@ def main() -> int:
     last_beat = time.time()
     online = True
     fails = 0
+    exit_code = 0
     try:
         while True:
             time.sleep(1)
@@ -441,12 +444,13 @@ def main() -> int:
                         # 重新登录微信后无需人工干预。
                         print(f"[{datetime.now():%H:%M:%S}] [心跳] 连续 {fails} 次失败，"
                               f"退出以便重新初始化（supervisor 会重启）")
+                        exit_code = 1
                         break
     except KeyboardInterrupt:
         print("\n停止…")
     finally:
         listener.stop()
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

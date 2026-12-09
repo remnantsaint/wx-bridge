@@ -1,1 +1,2 @@
 wechatauto-replica>=1.3.0.3
+psutil>=5.9

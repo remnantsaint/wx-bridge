@@ -97,13 +97,13 @@ Copy-Item config.example.json config.json
 .\.venv\Scripts\python.exe supervisor.py
 ```
 
-supervisor.py 会在桥接进程退出后自动重试。当前未配置开机自启。
+supervisor.py 只在桥接进程异常退出后自动重试；正常退出或按 Ctrl+C 停止后不再重启。重复启动不会创建多个守护实例。当前未配置开机自启。
 
 ### 停止
 
-双击 stop_bridge.bat 并按系统提示授予管理员权限。
+双击 stop_bridge.bat 并按系统提示授予管理员权限。停止脚本会先通知守护进程停止，并回收本项目的桥接和发送子进程，不会结束其他 Python 程序。再次运行 start_bridge.bat 才会恢复。
 
-**当前停止脚本会结束本机所有 Python / Pythonw 进程。** 如果电脑还运行着其他 Python 程序，不要使用该脚本，应只结束本项目对应的进程。
+关闭启动脚本的提示窗口不会停止后台服务；需要停止时请使用 stop_bridge.bat。在任务管理器里强制结束 bridge.py 会被视为异常退出，守护进程仍会重启它。停止会保留会话、处理进度和待发送回复，正在处理的回复可能在下次启动后继续发送。
 
 ## 会话与消息处理
 
@@ -122,7 +122,7 @@ staffdeck_client.py    StaffDeck API 客户端
 send_worker.py        独立的微信发送子进程
 supervisor.py         守护和失败重启
 start_bridge.bat      后台启动入口
-stop_bridge.bat       停止入口（注意上述进程范围限制）
+stop_bridge.bat       仅停止本项目的入口
 list_agents.py        查询授权员工名称与 Agent ID
 list_agents.bat       查询脚本的双击入口
 config.example.json   不含真实凭据的配置模板
