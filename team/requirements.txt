@@ -1,0 +1,4 @@
+wechatauto-replica>=1.3.0.3
+psutil>=5.9
+# Bundled TLS dependency; run pip from the project root.
+./truststore-0.10.5-py3-none-any.whl

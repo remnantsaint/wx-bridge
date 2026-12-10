@@ -1,0 +1,15 @@
+{
+  "wechat": {
+    "at_keywords": ["数字员工"],
+    "self_test_prefix": "",
+    "interval": 1.0
+  },
+  "staffdeck": {
+    "base_url": "https://staffdeck.example.com",
+    "tenant_id": "",
+    "team_id": "",
+    "request_timeout": 180,
+    "poll_interval": 3,
+    "wait_timeout": 900
+  }
+}

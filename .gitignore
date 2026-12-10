@@ -1,29 +1,31 @@
 # Local credentials and configuration
-/config.json
-/config.*.json
-!/config.example.json
+config.json
+config.*.json
+!config.example.json
 .env
 .env.*
 !.env.example
 
 # Python environment and bytecode
-/.venv/
+.venv/
 __pycache__/
 *.py[cod]
-/pip-*/
+pip-*/
 
 # Local installers and deployment packages
-/downloads/
-/*.zip
-/*.whl
-!/truststore-0.10.5-py3-none-any.whl
+downloads/
+*.zip
+*.tar
+*.iso
+*.whl
+!truststore-0.10.5-py3-none-any.whl
 
 # Chat history, pending replies, decrypted databases and key caches
-/out/
-/tmp/
-/tmp*/
-/wechatauto_logs/
-/wechatauto文件下载/
+out/
+tmp/
+tmp*/
+wechatauto_logs/
+wechatauto文件下载/
 *.log
 *.db
 *.db-*
