@@ -1,6 +1,10 @@
 {
   "wechat": {
     "at_keywords": ["数字员工"],
+    "sender_allowlist": {
+      "enabled": true,
+      "wxids": []
+    },
     "self_test_prefix": "",
     "interval": 1.0
   },

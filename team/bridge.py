@@ -99,6 +99,21 @@ def strip_at(content: str, keywords: list[str]) -> str | None:
     return None                              # @ 的是别人
 
 
+def load_allowed_senders(wechat: dict) -> frozenset[str] | None:
+    """关闭限制时返回 None；开启但名单为空时拒绝所有人。"""
+    policy = wechat.get('sender_allowlist', {'enabled': False, 'wxids': []})
+    if not isinstance(policy, dict) or type(policy.get('enabled')) is not bool:
+        raise ValueError('wechat.sender_allowlist.enabled 必须是 true 或 false')
+    ids = policy.get('wxids')
+    if not isinstance(ids, list) or any(not isinstance(x, str) or not x.strip() for x in ids):
+        raise ValueError('wechat.sender_allowlist.wxids 必须是非空微信内部 ID 组成的数组')
+    return frozenset(x.strip() for x in ids) if policy['enabled'] else None
+
+
+def sender_is_allowed(sender: str, allowed_senders: frozenset[str] | None) -> bool:
+    return bool(sender) and (allowed_senders is None or sender in allowed_senders)
+
+
 class Brain:
     """团队分工由 StaffDeck 完成；桥接持久跟踪请求并等待最终汇总。"""
 
@@ -227,6 +242,11 @@ def main() -> int:
     print(f"\n=== 启动 {datetime.now():%Y-%m-%d %H:%M:%S} ===")
 
     cfg = json.loads(Path(args.config).read_text(encoding="utf-8-sig"))
+    allowed_senders = load_allowed_senders(cfg['wechat'])
+    if allowed_senders is not None:
+        print(f'[access] 提问者限制已开启，允许 {len(allowed_senders)} 个微信 ID；空名单不响应任何人')
+    else:
+        print('[access] 提问者限制未开启')
     brain = Brain(cfg)  # 登录与团队配置检查先于微信初始化。
     keywords = cfg["wechat"].get("at_keywords") or [cfg["wechat"].get("at_keyword", "")]
     interval = float(cfg["wechat"].get("interval", 1.0))
@@ -308,6 +328,22 @@ def main() -> int:
                 return
         if not body:
             body = "（空消息）"
+
+        if not sender_is_allowed(sender, allowed_senders):
+            group_name, user_name = display_names(db, groups, group_id, sender)
+            print(f'[access-denied] 群={group_name} 提问者={user_name} wxid={sender}')
+            # 包括重启恢复的旧回复：不再允许的提问者不能继续收取回复，
+            # 同时清掉对应待发项，避免占住全局发送队列。
+            with state_lock:
+                state[group_id] = max(int(msg.get('sort_seq') or 0), state.get(group_id, 0))
+                save_state()
+            if pending_path.exists():
+                previous = json.loads(pending_path.read_text(encoding='utf-8'))
+                if (previous['group_id'] == group_id
+                        and previous['message'].get('local_id') == msg.get('local_id')
+                        and previous['message'].get('shard') == msg.get('shard')):
+                    pending_path.unlink()
+            return
 
         ts = datetime.now().strftime("%H:%M:%S")
         group_name, user_name = display_names(db, groups, group_id, sender)
